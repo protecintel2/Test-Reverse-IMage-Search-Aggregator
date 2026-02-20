@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reverse Image Search Aggregator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="site-header">
+  <div class="container">
+    <div class="logo">
+      <span class="logo-icon">&#128269;</span>
+      <span class="logo-text">ReverseSearch<span class="logo-accent">.io</span></span>
+    </div>
+    <p class="tagline">Search across 7 major reverse image engines simultaneously</p>
+  </div>
+</header>
+
+<!-- ===== MAIN ===== -->
+<main class="container">
+
+  <!-- Search Card -->
+  <section class="search-card" id="searchCard">
+
+    <!-- Tabs -->
+    <div class="tab-bar">
+      <button class="tab active" data-tab="upload" id="tabUpload">
+        <span>&#128247;</span> Upload Image
+      </button>
+      <button class="tab" data-tab="url" id="tabUrl">
+        <span>&#128279;</span> Image URL
+      </button>
+    </div>
+
+    <form id="searchForm" enctype="multipart/form-data">
+
+      <!-- Upload Panel -->
+      <div class="tab-panel active" id="panelUpload">
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-zone-inner">
+            <div class="drop-icon">&#128444;</div>
+            <p class="drop-title">Drag &amp; drop your image here</p>
+            <p class="drop-sub">or click to browse &mdash; PNG, JPG, GIF, WebP, BMP (max 16 MB)</p>
+            <label class="btn btn-secondary" for="fileInput">Browse file</label>
+            <input type="file" id="fileInput" name="image_file"
+                   accept="image/png,image/jpeg,image/gif,image/webp,image/bmp,image/tiff"
+                   hidden />
+          </div>
+        </div>
+        <!-- Image preview (hidden until file selected) -->
+        <div class="file-preview" id="filePreview" hidden>
+          <img id="previewImg" src="" alt="Preview" />
+          <div class="file-info">
+            <span id="fileName"></span>
+            <button type="button" class="btn-clear" id="clearFile" title="Remove">&#10005;</button>
+          </div>
+        </div>
+        <!-- Paste hint -->
+        <p class="paste-hint">&#128203; You can also paste an image from clipboard (Ctrl+V / &#8984;V)</p>
+      </div>
+
+      <!-- URL Panel -->
+      <div class="tab-panel" id="panelUrl">
+        <div class="url-input-wrap">
+          <span class="url-prefix-icon">&#127758;</span>
+          <input
+            type="url"
+            id="imageUrlInput"
+            name="image_url"
+            class="url-input"
+            placeholder="https://example.com/image.jpg"
+            autocomplete="off"
+          />
+          <button type="button" class="btn-paste-url" id="pasteUrlBtn" title="Paste from clipboard">
+            &#128203;
+          </button>
+        </div>
+        <!-- URL preview -->
+        <div class="url-preview" id="urlPreview" hidden>
+          <img id="urlPreviewImg" src="" alt="URL Preview" />
+        </div>
+      </div>
+
+      <!-- Engine selection -->
+      <div class="engine-selector">
+        <div class="engine-selector-header">
+          <span class="engine-selector-label">Search engines</span>
+          <div class="engine-toggle-btns">
+            <button type="button" class="btn-xs" id="selectAllEngines">All</button>
+            <button type="button" class="btn-xs" id="deselectAllEngines">None</button>
+          </div>
+        </div>
+        <div class="engine-chips" id="engineChips">
+          {% for key, engine in engines.items() %}
+          <label class="engine-chip" style="--chip-color: {{ engine.color }}; --chip-bg: {{ engine.bg }};">
+            <input type="checkbox" name="engines[]" value="{{ key }}" checked />
+            <span class="chip-label">{{ engine.name }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn btn-primary btn-search" id="searchBtn">
+        <span id="searchBtnText">&#128269; Search All Engines</span>
+        <span id="searchBtnLoader" class="loader" hidden></span>
+      </button>
+
+    </form>
+  </section>
+
+  <!-- Error Banner -->
+  <div class="alert alert-error" id="errorAlert" hidden>
+    <span id="errorMsg"></span>
+    <button type="button" class="btn-clear" id="dismissError">&#10005;</button>
+  </div>
+
+  <!-- Results Section -->
+  <section class="results-section" id="resultsSection" hidden>
+    <div class="results-header">
+      <h2 class="results-title">Search Results</h2>
+      <div class="results-meta">
+        <img id="resultsPreviewThumb" src="" alt="Searched image" class="result-thumb" />
+        <div>
+          <p id="resultsSummary" class="results-summary"></p>
+          <button class="btn btn-sm btn-secondary" id="openAllBtn">
+            &#128279; Open All in New Tabs
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="engines-grid" id="enginesGrid">
+      <!-- cards injected by JS -->
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="site-footer">
+  <div class="container">
+    <p>Reverse Image Search Aggregator &mdash; combining Google Lens, TinEye, Yandex, Bing, Baidu, Sogou &amp; DuckDuckGo</p>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
